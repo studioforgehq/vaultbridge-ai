@@ -1,0 +1,30 @@
+{
+  "conditions": [],
+  "parameters": {
+    "hybrid_char_threshold": {
+      "defaultValue": { "value": "2400" },
+      "valueType": "NUMBER",
+      "description": "Escalate long audits to sanitized cloud reasoning."
+    },
+    "default_inference_mode": {
+      "defaultValue": { "value": "prefer_on_device" },
+      "valueType": "STRING",
+      "description": "prefer_on_device, only_on_device, prefer_in_cloud, or only_in_cloud"
+    },
+    "cloud_model_name": {
+      "defaultValue": { "value": "gemini-3.5-flash-lite" },
+      "valueType": "STRING",
+      "description": "Cloud model used by Firebase AI Logic."
+    },
+    "strict_pii_shield": {
+      "defaultValue": { "value": "true" },
+      "valueType": "BOOLEAN",
+      "description": "Strict shield policy indicator. Base sanitization is always enforced."
+    },
+    "max_cloud_calls_per_session": {
+      "defaultValue": { "value": "8" },
+      "valueType": "NUMBER",
+      "description": "Cap cloud-capable requests, including possible prefer-on-device fallback attempts."
+    }
+  }
+}

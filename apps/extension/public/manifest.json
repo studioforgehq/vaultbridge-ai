@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "VaultBridge AI \u2014 Private Document Copilot",
+  "short_name": "VaultBridge AI",
+  "version": "1.0.0",
+  "description": "StudioForge's split-trust contract copilot. Analyze selected text with a local PII shield and Firebase AI Logic.",
+  "minimum_chrome_version": "139",
+  "permissions": ["sidePanel", "contextMenus", "storage", "alarms"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open VaultBridge AI",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; worker-src 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

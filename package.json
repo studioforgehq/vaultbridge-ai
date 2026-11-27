@@ -1,0 +1,53 @@
+{
+  "name": "vaultbridge-ai",
+  "version": "1.0.0",
+  "description": "Split-trust hybrid document intelligence with Firebase AI Logic",
+  "scripts": {
+    "dev": "vite --config apps/web/vite.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "build:web": "vite build --config apps/web/vite.config.ts && node scripts/generate-sw.mjs",
+    "build:extension": "vite build --config apps/extension/vite.config.ts",
+    "build": "npm run build:web && npm run build:extension",
+    "test:rules": "firebase emulators:exec --project demo-vaultbridge --only firestore \"vitest run --config vitest.rules.config.ts\"",
+    "preview": "vite preview --config apps/web/vite.config.ts",
+    "format:check": "prettier --check apps packages tests scripts .github *.json *.ts README.md VERIFICATION.md"
+  },
+  "keywords": [],
+  "author": "StudioForge <studioforgehq@proton.me>",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "lucide-react": "^1.82.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@types/chrome": "^0.3.9",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.0",
+    "firebase-tools": "^15.37.0",
+    "prettier": "^3.10.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
+  },
+  "engines": {
+    "node": ">=24.12.0"
+  }
+}
