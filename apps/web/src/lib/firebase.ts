@@ -3,6 +3,7 @@ import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAI, GoogleAIBackend, type AI } from 'firebase/ai';
 import {
   initializeAppCheck,
+  ReCaptchaEnterpriseProvider,
   ReCaptchaV3Provider,
   CustomProvider,
   getToken,
@@ -33,6 +34,7 @@ export interface FirebaseConfig {
   appId: string;
   messagingSenderId: string;
   storageBucket: string;
+  recaptchaEnterpriseSiteKey: string;
   recaptchaSiteKey: string;
   debugToken: string;
 }
@@ -46,6 +48,7 @@ export function readConfig(): FirebaseConfig {
     appId: env.VITE_FIREBASE_APP_ID ?? '',
     messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '',
     storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET ?? '',
+    recaptchaEnterpriseSiteKey: env.VITE_FIREBASE_RECAPTCHA_ENTERPRISE_SITE_KEY ?? '',
     recaptchaSiteKey: env.VITE_FIREBASE_RECAPTCHA_SITE_KEY ?? '',
     debugToken: env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN ?? '',
   };
@@ -152,7 +155,10 @@ export function getRuntime(
     };
     const diagnostics: Diagnostic[] = [];
     let appCheck: AppCheck | null = null;
-    if (config.debugToken || (!extension && config.recaptchaSiteKey)) {
+    if (
+      config.debugToken ||
+      (!extension && (config.recaptchaEnterpriseSiteKey || config.recaptchaSiteKey))
+    ) {
       if (config.debugToken)
         (
           self as typeof self & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string }
@@ -164,9 +170,15 @@ export function getRuntime(
               throw new Error('Debug exchange required');
             },
           })
-        : new ReCaptchaV3Provider(config.recaptchaSiteKey);
+        : config.recaptchaEnterpriseSiteKey
+          ? new ReCaptchaEnterpriseProvider(config.recaptchaEnterpriseSiteKey)
+          : new ReCaptchaV3Provider(config.recaptchaSiteKey);
       appCheck = initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
-      status.appCheck = config.debugToken ? 'Debug · awaiting token' : 'reCAPTCHA · awaiting token';
+      status.appCheck = config.debugToken
+        ? 'Debug · awaiting token'
+        : config.recaptchaEnterpriseSiteKey
+          ? 'reCAPTCHA Enterprise · awaiting token'
+          : 'reCAPTCHA · awaiting token';
     }
     const ai = getAI(app, { backend: new GoogleAIBackend() });
     const auth = getAuth(app);
@@ -185,7 +197,11 @@ export function getRuntime(
           updateStatus(
             rt,
             'appCheck',
-            config.debugToken ? 'Debug token verified' : 'reCAPTCHA verified',
+            config.debugToken
+              ? 'Debug token verified'
+              : config.recaptchaEnterpriseSiteKey
+                ? 'reCAPTCHA Enterprise verified'
+                : 'reCAPTCHA verified',
           );
         })
         .catch((err: unknown) => {

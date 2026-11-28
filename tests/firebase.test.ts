@@ -19,6 +19,7 @@ vi.mock('firebase/app', () => ({ initializeApp: calls.app }));
 vi.mock('firebase/ai', () => ({ getAI: calls.ai, GoogleAIBackend: class {} }));
 vi.mock('firebase/app-check', () => ({
   initializeAppCheck: calls.appCheck,
+  ReCaptchaEnterpriseProvider: class {},
   ReCaptchaV3Provider: class {},
   CustomProvider: class {},
   getToken: calls.token,
@@ -64,6 +65,7 @@ const configured = {
   authDomain: '',
   messagingSenderId: '',
   storageBucket: '',
+  recaptchaEnterpriseSiteKey: '',
   recaptchaSiteKey: 'example-site-key',
   debugToken: '',
 };
@@ -340,5 +342,23 @@ describe('R2 Remote Config provenance', () => {
     calls.values[key] = value;
     expect(await f.loadPolicy(rt)).toEqual(f.LOCAL_ONLY_POLICY);
     expect(localStorage.getItem(f.REMOTE_POLICY_KEY)).toBe(cache);
+  });
+  it('supports Fraud Defense / reCAPTCHA Enterprise web attestation and blocks it in MV3', async () => {
+    const f = await import('../apps/web/src/lib/firebase');
+    f.saveConfig({
+      ...configured,
+      recaptchaSiteKey: '',
+      recaptchaEnterpriseSiteKey: 'example-enterprise-key',
+    });
+    const rt = f.getRuntime(false);
+    expect(calls.appCheck).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+    expect(rt?.status.appCheck).toBe('reCAPTCHA Enterprise verified');
+    vi.resetModules();
+    calls.appCheck.mockClear();
+    const f2 = await import('../apps/web/src/lib/firebase');
+    const mv3 = f2.getRuntime(true);
+    expect(calls.appCheck).not.toHaveBeenCalled();
+    expect(mv3?.status.appCheck).toContain('registered debug token');
   });
 });

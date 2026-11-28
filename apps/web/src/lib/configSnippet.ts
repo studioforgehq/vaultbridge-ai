@@ -6,6 +6,7 @@ export const FIREBASE_FIELDS = [
   'appId',
   'messagingSenderId',
   'storageBucket',
+  'recaptchaEnterpriseSiteKey',
   'recaptchaSiteKey',
   'debugToken',
 ] as const;

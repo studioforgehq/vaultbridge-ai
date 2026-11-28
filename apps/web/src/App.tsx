@@ -71,6 +71,7 @@ const emptyConfig = (): FirebaseConfig => ({
   authDomain: '',
   messagingSenderId: '',
   storageBucket: '',
+  recaptchaEnterpriseSiteKey: '',
   recaptchaSiteKey: '',
   debugToken: '',
 });
@@ -1262,7 +1263,11 @@ export default function App({ initialDocument, extension = false }: Props) {
                 setConfig(() => {
                   const next = emptyConfig();
                   for (const key of FIREBASE_FIELDS)
-                    next[key] = extension && key === 'recaptchaSiteKey' ? '' : (parsed[key] ?? '');
+                    next[key] =
+                      extension &&
+                      (key === 'recaptchaSiteKey' || key === 'recaptchaEnterpriseSiteKey')
+                        ? ''
+                        : (parsed[key] ?? '');
                   return next;
                 });
                 setConfigFeedback(`Parsed ${Object.keys(parsed).length} Firebase fields`);
@@ -1288,7 +1293,11 @@ export default function App({ initialDocument, extension = false }: Props) {
               e.preventDefault();
               if (configInvalid) return;
               try {
-                saveConfig(extension ? { ...config, recaptchaSiteKey: '' } : config);
+                saveConfig(
+                  extension
+                    ? { ...config, recaptchaSiteKey: '', recaptchaEnterpriseSiteKey: '' }
+                    : config,
+                );
                 window.location.reload();
               } catch {
                 setError('Browser storage is unavailable. Use environment configuration instead.');
@@ -1301,7 +1310,10 @@ export default function App({ initialDocument, extension = false }: Props) {
                   {key}
                   {['apiKey', 'projectId', 'appId'].includes(key) && ' *'}
                   <input
-                    disabled={extension && key === 'recaptchaSiteKey'}
+                    disabled={
+                      extension &&
+                      (key === 'recaptchaSiteKey' || key === 'recaptchaEnterpriseSiteKey')
+                    }
                     required={['apiKey', 'projectId', 'appId'].includes(key)}
                     type={key === 'debugToken' || key === 'apiKey' ? 'password' : 'text'}
                     autoComplete="off"
