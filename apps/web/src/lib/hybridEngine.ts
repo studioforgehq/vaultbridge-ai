@@ -344,9 +344,13 @@ export async function analyze(input: EngineInput): Promise<EngineResult> {
   const groundedAudit = rehydrateGroundedAudit(sanitizedAudit, sanitizedDocument, redaction.vault);
   const groundedTriage = rehydrateGroundedAnswer(triage, '', sanitizedDocument, redaction.vault);
   integrityWarning =
-    [integrityWarning, groundedAudit.integrityWarning, groundedTriage.integrityWarning]
-      .filter(Boolean)
-      .join(' ') || undefined;
+    [
+      ...new Set(
+        [integrityWarning, groundedAudit.integrityWarning, groundedTriage.integrityWarning].filter(
+          Boolean,
+        ),
+      ),
+    ].join(' ') || undefined;
   return {
     audit: groundedAudit.audit,
     sanitizedAudit,
