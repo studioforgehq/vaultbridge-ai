@@ -753,11 +753,13 @@ export default function App({ initialDocument, extension = false }: Props) {
                           {result.integrityWarning && (
                             <div className="error" role="alert">
                               <strong>{result.integrityWarning}</strong>
-                              {result.localRuleCues?.findings.map((finding) => (
-                                <p key={finding.title}>
-                                  {finding.title}: “{finding.quote}”
-                                </p>
-                              ))}
+                              {(!result.audit.findings.length ||
+                                result.integrityWarning.includes('returned 0 findings')) &&
+                                result.localRuleCues?.findings.map((finding) => (
+                                  <p key={finding.title}>
+                                    {finding.title}: “{finding.quote}”
+                                  </p>
+                                ))}
                             </div>
                           )}
                           <div className="audit-overview">
