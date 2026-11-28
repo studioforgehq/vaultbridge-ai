@@ -2,7 +2,9 @@
 
 **Private by architecture.** A split-trust document and contract copilot for the web and a Chrome MV3 side panel, built by **StudioForge** for the `#BuildHybridAI 2026` submission brief.
 
-Raw identities remain in an in-memory browser vault. Firebase AI Logic receives tokenized text, and the browser restores identities only after inference. Judges can try three fictional contracts immediately, with no account or configuration. That experience is explicitly labeled **Local Deterministic Fallback / Preview Mode**; it never impersonates Gemini Nano or cloud Gemini.
+**Live Production Demo:** [https://vaultbridge-ai-hq.web.app](https://vaultbridge-ai-hq.web.app) (connected to live Firebase AI Logic, App Check via reCAPTCHA Enterprise, Anonymous Auth, Remote Config, and sanitized 6-field Firestore history).
+
+Raw identities remain in an in-memory browser vault. Firebase AI Logic receives tokenized text, and the browser restores identities only after inference. Judges can try three fictional contracts immediately, with no account or configuration. When run locally without Firebase credentials, that experience is explicitly labeled **Local Deterministic Fallback / Preview Mode**; it never impersonates Gemini Nano or cloud Gemini.
 
 ## Run in one minute
 
@@ -14,7 +16,7 @@ npm run dev
 # Open http://localhost:5173
 ```
 
-Click a sample contract to run an audit in one click, or use **Run private audit** in the **ACTIVE DOCUMENT** header. Samples stay visible on mobile. The regression suite currently contains **325 passing application tests**. Try **Cloud payload proof** to compare the local vault, prepared sanitized prompt, and re-hydrated report. The preview is a known-pattern scanner, with concrete clause quotes and suggested negotiation language. No API key is required.
+Click a sample contract to run an audit in one click, or use **Run private audit** in the **ACTIVE DOCUMENT** header. Samples stay visible on mobile. The regression suite currently contains **326 passing application tests**. Try **Cloud payload proof** to compare the local vault, prepared sanitized prompt, and re-hydrated report. The preview is a known-pattern scanner, with concrete clause quotes and suggested negotiation language. No API key is required.
 
 ```sh
 npm test                 # Unit, Firebase SDK integration-boundary, React component tests
@@ -79,7 +81,7 @@ Alternatively, copy `.env.example` to `.env` at the repository root and populate
 2. Open **AI Logic**, select the **Gemini Developer API** backend, and complete API enablement. The app initializes `getAI(app, { backend: new GoogleAIBackend() })`.
 3. Enable **Authentication → Anonymous**. Add your hosting domain to authorized domains as applicable. Sign-in failures fall back to a guest session; inference is still attempted and history remains unsynced.
 4. Create **Cloud Firestore** and deploy the supplied rules before enabling history. Records live at `users/{uid}/audits/{id}`. Rules deny other users, unauthed writes, updates, extra fields, arbitrary titles/summaries, invalid numbers/sources, and forged timestamps.
-5. Register the web app with **App Check / reCAPTCHA v3**, fill `recaptchaSiteKey`, and enable enforcement for the protected services. The drawer reports token verification status; “configured” is not the same as verified.
+5. Register the web app with **App Check** using **reCAPTCHA Enterprise** (`recaptchaEnterpriseSiteKey` / `VITE_FIREBASE_RECAPTCHA_ENTERPRISE_SITE_KEY`) or legacy **reCAPTCHA v3** (`recaptchaSiteKey` / `VITE_FIREBASE_RECAPTCHA_SITE_KEY`), and enable enforcement for the protected services. The drawer reports token verification status; “configured” is not the same as verified.
 6. For local development, enter `debugToken: "true"` (or `VITE_FIREBASE_APPCHECK_DEBUG_TOKEN=true`). The app sets `self.FIREBASE_APPCHECK_DEBUG_TOKEN` **before** `initializeAppCheck`. Copy the SDK-generated console token and register it under **App Check → Manage debug tokens**, then retry. You can instead paste a previously registered token. The debug exchange uses a `CustomProvider` placeholder to avoid loading reCAPTCHA scripts. Never publish a debug-token build, commit a token, or add localhost to production reCAPTCHA allowlists.
 7. Deploy/import `remoteconfig.template.json`. `fetchAndActivate` has a five-second timeout and a one-minute minimum fetch interval. Configured sessions start with an on-device-only ceiling until loading settles. Validated policy is cached at `vaultbridge.remotePolicy.v1`; fetch errors preserve cached policy, or stay local-only when there is no valid cache. Changing projects clears the cache. After a successful fetch, each key’s source is checked. A template with at least one remote key uses strictly validated remote values plus `DEFAULT_POLICY` for unset keys and caches only the validated policy. Invalid remote values fail closed. A fresh project with no remote keys activates `DEFAULT_POLICY` (`prefer_on_device`) without creating a remote cache and reports **Connected · no remote template (defaults active)**. The UI also distinguishes **Cached remote policy**, **Fetched & activated**, and **Local defaults**. The drawer displays all active values and allows refresh; normal SDK fetch throttling still applies.
 8. Run a live audit and inspect **actual** `response.inferenceSource`, latency, requested mode, and sanitized payload. If inference fails, the UI explicitly shows `LOCAL_RULE_FALLBACK`; it does not claim a successful Firebase response.
