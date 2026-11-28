@@ -99,6 +99,31 @@ const auditSchema = Schema.object({
     }),
   },
 });
+// Chrome's native LanguageModel.prompt({ responseConstraint }) requires standard lowercase JSON Schema,
+// whereas Firebase's Schema class emits uppercase Gemini SchemaType values ("OBJECT"/"STRING").
+const onDeviceAuditSchema = {
+  type: 'object',
+  properties: {
+    summary: { type: 'string' },
+    findings: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          severity: { type: 'string', enum: ['High', 'Medium', 'Low'] },
+          quote: { type: 'string' },
+          explanation: { type: 'string' },
+          counterClause: { type: 'string' },
+        },
+        required: ['title', 'severity', 'quote', 'explanation', 'counterClause'],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ['summary', 'findings'],
+  additionalProperties: false,
+} as const;
 export function sourceLabel(source: string | undefined): Source {
   return source === InferenceSource.ON_DEVICE
     ? 'ON_DEVICE'
@@ -129,28 +154,34 @@ function modelParams(
         expectedInputs: [{ type: 'text', languages: ['en'] }],
         expectedOutputs: [{ type: 'text', languages: ['en'] }],
       },
-      ...(structured ? { promptOptions: { responseConstraint: auditSchema } } : {}),
+      ...(structured ? { promptOptions: { responseConstraint: onDeviceAuditSchema } } : {}),
     },
   };
 }
-async function generate(ai: AI, mode: Mode, policy: Policy, prompt: string, structured: boolean) {
+async function generate(
+  ai: AI,
+  mode: Mode,
+  policy: Policy,
+  prompt: string,
+  structured: boolean,
+  timeoutMs?: number,
+) {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const effectiveTimeout =
+    timeoutMs ?? (mode === 'only_on_device' || mode === 'prefer_on_device' ? 120000 : 45000);
   try {
     const model = getGenerativeModel(ai, modelParams(mode, policy, structured, controller.signal), {
-      timeout: 45000,
+      timeout: effectiveTimeout,
     });
     // Timeout does not claim a request was unsent; cloud attempts remain in the session budget.
     return await Promise.race([
       model.generateContent(prompt),
       new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => {
-            controller.abort();
-            reject(new Error('Inference timed out'));
-          },
-          mode === 'only_on_device' ? 15000 : 45000,
-        );
+        timer = setTimeout(() => {
+          controller.abort();
+          reject(new Error('Inference timed out'));
+        }, effectiveTimeout);
       }),
     ]);
   } finally {

@@ -474,4 +474,24 @@ describe('R2-01 installed Firebase serialized transport', () => {
       await deleteApp(app);
     }
   });
+  it('passes standard lowercase JSON Schema to Chrome LanguageModel responseConstraint', async () => {
+    await analyze(input);
+    const params: HybridParams = sdk.model.mock.calls[0][1];
+    expect(params.onDeviceParams?.promptOptions?.responseConstraint).toMatchObject({
+      type: 'object',
+      required: ['summary', 'findings'],
+      properties: {
+        summary: { type: 'string' },
+        findings: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              severity: { type: 'string', enum: ['High', 'Medium', 'Low'] },
+            },
+          },
+        },
+      },
+    });
+  });
 });

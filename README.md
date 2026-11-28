@@ -16,7 +16,7 @@ npm run dev
 # Open http://localhost:5173
 ```
 
-Click a sample contract to run an audit in one click, or use **Run private audit** in the **ACTIVE DOCUMENT** header. Samples stay visible on mobile. The regression suite currently contains **326 passing application tests**. Try **Cloud payload proof** to compare the local vault, prepared sanitized prompt, and re-hydrated report. The preview is a known-pattern scanner, with concrete clause quotes and suggested negotiation language. No API key is required.
+Click a sample contract to run an audit in one click, or use **Run private audit** in the **ACTIVE DOCUMENT** header. Samples stay visible on mobile. The regression suite currently contains **327 passing application tests**. Try **Cloud payload proof** to compare the local vault, prepared sanitized prompt, and re-hydrated report. The preview is a known-pattern scanner, with concrete clause quotes and suggested negotiation language. No API key is required.
 
 ```sh
 npm test                 # Unit, Firebase SDK integration-boundary, React component tests
