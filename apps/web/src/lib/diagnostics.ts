@@ -55,8 +55,8 @@ export function safeDiagnostic(error: unknown, stage: Diagnostic['stage']): Diag
         ? 'App Check attestation failed; verify registration and token.'
         : /api.?key|credential|unauthorized|permission/i.test(raw)
           ? 'Credentials or permissions rejected; check Firebase setup.'
-          : /quota|rate.?limit|429/i.test(raw)
-            ? 'Service quota or rate limit reached.'
+          : /quota|rate.?limit|429/i.test(raw + candidate)
+            ? 'On-device context limit or service quota reached; try a shorter selection or an allowed cloud route.'
             : /not.?supported|nano|session|on.device|language.?model/i.test(raw + candidate)
               ? 'On-device model failed; prepare Nano or use an allowed cloud route.'
               : /timed? ?out|timeout/i.test(raw + candidate)
